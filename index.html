@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>弁当 材料集計</title>
+
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    padding: 12px;
+    background: #f5f5f5;
+  }
+
+  h1, h2 {
+    text-align: center;
+    margin: 12px 0;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    background: #eee;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  input {
+    width: 70px;
+    padding: 6px;
+    font-size: 16px;
+  }
+
+  @media (max-width: 600px) {
+    th, td {
+      font-size: 13px;
+      padding: 6px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>弁当 注文・材料集計</h1>
+
+<div class="card">
+<h2>① 弁当 注文数</h2>
+<table>
+<tr>
+  <th>弁当名</th>
+  <th>注文数</th>
+</tr>
+
+<tr><td>ステーキ弁当_2750</td><td><input type="number" min="0" value="0" data-id="s2750"></td></tr>
+<tr><td>ステーキ弁当_3000</td><td><input type="number" min="0" value="0" data-id="s3000"></td></tr>
+<tr><td>ステーキ弁当_3300</td><td><input type="number" min="0" value="0" data-id="s3300"></td></tr>
+<tr><td>ステーキ弁当_3600</td><td><input type="number" min="0" value="0" data-id="s3600"></td></tr>
+<tr><td>ステーキ弁当_3950</td><td><input type="number" min="0" value="0" data-id="s3950"></td></tr>
+<tr><td>ステーキ弁当_4200</td><td><input type="number" min="0" value="0" data-id="s4200"></td></tr>
+<tr><td>ステーキ弁当_4500</td><td><input type="number" min="0" value="0" data-id="s4500"></td></tr>
+<tr><td>ステーキ弁当_5000</td><td><input type="number" min="0" value="0" data-id="s5000"></td></tr>
+<tr><td>ステーキ弁当_6000</td><td><input type="number" min="0" value="0" data-id="s6000"></td></tr>
+<tr><td>ステーキ弁当_6500</td><td><input type="number" min="0" value="0" data-id="s6500"></td></tr>
+<tr><td>ステーキ弁当_7000</td><td><input type="number" min="0" value="0" data-id="s7000"></td></tr>
+<tr><td>ステーキ弁当_7500</td><td><input type="number" min="0" value="0" data-id="s7500"></td></tr>
+<tr><td>ステーキ弁当_8000</td><td><input type="number" min="0" value="0" data-id="s8000"></td></tr>
+<tr><td>ステーキ弁当_8500</td><td><input type="number" min="0" value="0" data-id="s8500"></td></tr>
+
+<tr><td>洋食弁当_2160</td><td><input type="number" min="0" value="0" data-id="y2160"></td></tr>
+<tr><td>洋食弁当_2160_オムお茶込</td><td><input type="number" min="0" value="0" data-id="y2160o"></td></tr>
+<tr><td>洋食弁当_2160_オム込</td><td><input type="number" min="0" value="0" data-id="y2160om"></td></tr>
+<tr><td>洋食弁当_1400</td><td><input type="number" min="0" value="0" data-id="y1400"></td></tr>
+<tr><td>洋食弁当_1700〜1800</td><td><input type="number" min="0" value="0" data-id="y1700"></td></tr>
+<tr><td>洋食弁当_1900</td><td><input type="number" min="0" value="0" data-id="y1900"></td></tr>
+<tr><td>洋食弁当_2000〜2100</td><td><input type="number" min="0" value="0" data-id="y2000"></td></tr>
+<tr><td>洋食弁当_2500</td><td><input type="number" min="0" value="0" data-id="y2500"></td></tr>
+<tr><td>洋食弁当_1620_オム込</td><td><input type="number" min="0" value="0" data-id="y1620"></td></tr>
+
+</table>
+</div>
+
+<div class="card">
+<h2>② 材料ごとの合計</h2>
+<table>
+<tr>
+  <th>材料</th>
+  <th>合計</th>
+</tr>
+<tbody id="result"></tbody>
+</table>
+</div>
+
+<script>
+const bentos = {
+  s2750:{ステーキ:50,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s3000:{ステーキ:70,エビ:1,ホタテ:1,ハンバーグ:0,ミンチ:0},
+  s3300:{ステーキ:80,エビ:1,ホタテ:1,ハンバーグ:0,ミンチ:0},
+  s3600:{ステーキ:90,エビ:1,ホタテ:1,ハンバーグ:0,ミンチ:0},
+  s3950:{ステーキ:100,エビ:1,ホタテ:1,ハンバーグ:0,ミンチ:0},
+  s4200:{ステーキ:120,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s4500:{ステーキ:130,エビ:1,ホタテ:1,ハンバーグ:0,ミンチ:1},
+  s5000:{ステーキ:140,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s6000:{ステーキ:150,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s6500:{ステーキ:160,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s7000:{ステーキ:170,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s7500:{ステーキ:180,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s8000:{ステーキ:190,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+  s8500:{ステーキ:200,エビ:1,ホタテ:1,ハンバーグ:0.5,ミンチ:1},
+
+  y2160:{ステーキ:0,エビ:1,ホタテ:1,ハンバーグ:1},
+  y2160o:{ステーキ:0,エビ:1,ホタテ:0,ハンバーグ:1},
+  y2160om:{ステーキ:0,エビ:1,ホタテ:1,ハンバーグ:1},
+  y1400:{ステーキ:0,エビ:0,ホタテ:0,ハンバーグ:1},
+  y1700:{ステーキ:0,エビ:1,ホタテ:1,ハンバーグ:1},
+  y1900:{ステーキ:0,エビ:1,ホタテ:1,ハンバーグ:1},
+  y2000:{ステーキ:0,エビ:1,ホタテ:1,ハンバーグ:1},
+  y2500:{ステーキ:20,エビ:1,ホタテ:1,ハンバーグ:1},
+  y1620:{ステーキ:0,エビ:0,ホタテ:1.5,ハンバーグ:3},
+};
+
+function calculate(){
+  const totals = {};
+  document.querySelectorAll("input").forEach(i=>{
+    const n = Number(i.value);
+    const b = bentos[i.dataset.id];
+    for(const k in b){
+      totals[k]=(totals[k]||0)+b[k]*n;
+    }
+  });
+
+  const tbody=document.getElementById("result");
+  tbody.innerHTML="";
+  for(const k in totals){
+    tbody.innerHTML+=`<tr><td>${k}</td><td>${totals[k]}</td></tr>`;
+  }
+}
+
+document.querySelectorAll("input").forEach(i=>{
+  i.addEventListener("input",calculate);
+});
+</script>
+
+</body>
+</html>
