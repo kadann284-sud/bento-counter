@@ -1,322 +1,871 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>弁当 材料集計</title>
 
 <style>
-  body {
-    font-family: system-ui, sans-serif;
-    margin: 0;
-    padding: 12px;
-    background: #f5f5f5;
+  :root{
+    --bg:#f5f5f5;
+    --card:#fff;
+    --text:#111;
+    --muted:#666;
+    --line:#e6e6e6;
+    --shadow:0 6px 18px rgba(0,0,0,.08);
+    --radius:14px;
   }
 
-  h1, h2 {
-    text-align: center;
-    margin: 12px 0;
+  body{
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin:0;
+    padding:12px 12px 90px;
+    background:var(--bg);
+    color:var(--text);
   }
 
-  .card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 16px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  h1{
+    text-align:center;
+    margin:10px 0 14px;
+    font-size:18px;
+    letter-spacing:.02em;
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
+  .wrap{
+    max-width: 860px;
+    margin: 0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
   }
 
-  th, td {
-    border-bottom: 1px solid #ddd;
-    padding: 8px;
-    text-align: center;
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:12px;
+    box-shadow:var(--shadow);
   }
 
-  th {
-    background: #eee;
-    position: sticky;
-    top: 0;
-    z-index: 1;
+  .card h2{
+    margin:0 0 10px;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
   }
 
-  input {
-    width: 70px;
-    padding: 6px;
-    font-size: 16px;
+  .sub{
+    font-size:12px;
+    color:var(--muted);
+    font-weight:500;
   }
 
-  @media (max-width: 600px) {
-    th, td {
-      font-size: 13px;
-      padding: 6px;
+  /* スマホ向け：入力一覧 */
+  .bentoList{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .bentoRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px;
+  }
+
+  .bentoName{
+    font-size:14px;
+    line-height:1.2;
+    font-weight:650;
+  }
+  .bentoId{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+
+  .qtyWrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .btn{
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-size:18px;
+    line-height:1;
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+
+  input[type="number"]{
+    width:72px;
+    height:36px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    font-size:16px;
+    text-align:center;
+    padding:0 6px;
+  }
+
+  .quickRow{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:999px;
+    padding:8px 12px;
+    font-size:13px;
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+
+  /* 結果：2列グリッド */
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .miniCard{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px;
+  }
+  .miniKey{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .miniVal{
+    margin-top:4px;
+    font-size:18px;
+    font-weight:750;
+  }
+
+  .table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+    margin-top:6px;
+  }
+  .table th,.table td{
+    border-bottom:1px solid var(--line);
+    padding:10px 8px;
+    text-align:left;
+  }
+  .table th{
+    color:var(--muted);
+    font-size:12px;
+    font-weight:700;
+  }
+  .right{ text-align:right !important; }
+
+  /* 下部固定バー */
+  .bottomBar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    background:rgba(255,255,255,.92);
+    backdrop-filter: blur(8px);
+    border-top:1px solid var(--line);
+    padding:10px 12px;
+  }
+  .bottomInner{
+    max-width: 860px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .sumText{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.1;
+  }
+  .sumBig{
+    font-size:18px;
+    font-weight:800;
+    margin-top:2px;
+    color:#111;
+  }
+  .resetBtn{
+    border:0;
+    background:#111;
+    color:#fff;
+    border-radius:12px;
+    padding:10px 14px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+
+  @media (min-width: 860px){
+    .layout2{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:12px;
+      align-items:start;
     }
+    body{ padding-bottom: 24px; }
+    .bottomBar{ position:static; border-top:0; background:transparent; padding:0; }
+    .bottomInner{ max-width:none; padding:0; }
+    .resetBtn{ padding:10px 16px; }
   }
 </style>
 </head>
 
 <body>
-
 <h1>弁当 注文・材料集計</h1>
 
-<div class="card">
-<h2>① 弁当 注文数</h2>
-<table>
-<tr>
-  <th>弁当名</th>
-  <th>注文数</th>
-</tr>
+<div class="wrap layout2">
 
-<tr><td>洋食弁当_1400</td><td><input type="number" min="0" value="0" data-id="y1400"></td></tr>
-<tr><td>洋食弁当_1500</td><td><input type="number" min="0" value="0" data-id="y1500"></td></tr>
+  <div class="card">
+    <h2>① 注文数 <span class="sub">＋/−で入力</span></h2>
 
-<tr><td>洋食弁当_1620</td><td><input type="number" min="0" value="0" data-id="y1620"></td></tr>
-<tr><td>洋食弁当_1700</td><td><input type="number" min="0" value="0" data-id="y1700"></td></tr>
-<tr><td>洋食弁当_1800</td><td><input type="number" min="0" value="0" data-id="y1800"></td></tr>
-<tr><td>洋食弁当_1900</td><td><input type="number" min="0" value="0" data-id="y1900"></td></tr>
-<tr><td>洋食弁当_2000,2100</td><td><input type="number" min="0" value="0" data-id="y2000_2100"></td></tr>
-<tr><td>洋食弁当_2200,2300</td><td><input type="number" min="0" value="0" data-id="y2200_2300"></td></tr>
-<tr><td>洋食弁当_2400.2500</td><td><input type="number" min="0" value="0" data-id="y2400_2500"></td></tr>
+    <div class="bentoList">
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1400</div><div class="bentoId">y1400</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1400">−</button>
+          <input type="number" min="0" value="0" data-id="y1400" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1400">＋</button>
+        </div>
+      </div>
 
-<tr><td>洋食弁当_1500,1620オム込</td><td><input type="number" min="0" value="0" data-id="y1500_1620om"></td></tr>
-<tr><td>洋食弁当_1800_1900オム込</td><td><input type="number" min="0" value="0" data-id="y1800_1900om"></td></tr>
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1500</div><div class="bentoId">y1500</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1500">−</button>
+          <input type="number" min="0" value="0" data-id="y1500" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1500">＋</button>
+        </div>
+      </div>
 
-<tr><td>ステーキ弁当_2750</td><td><input type="number" min="0" value="0" data-id="s2750"></td></tr>
-<tr><td>ステーキ弁当_3000</td><td><input type="number" min="0" value="0" data-id="s3000"></td></tr>
-<tr><td>ステーキ弁当_3300</td><td><input type="number" min="0" value="0" data-id="s3300"></td></tr>
-<tr><td>ステーキ弁当_3600</td><td><input type="number" min="0" value="0" data-id="s3600"></td></tr>
-<tr><td>ステーキ弁当_3950</td><td><input type="number" min="0" value="0" data-id="s3950"></td></tr>
-<tr><td>ステーキ弁当_4200</td><td><input type="number" min="0" value="0" data-id="s4200"></td></tr>
-<tr><td>ステーキ弁当_4500</td><td><input type="number" min="0" value="0" data-id="s4500"></td></tr>
-<tr><td>ステーキ弁当_5000</td><td><input type="number" min="0" value="0" data-id="s5000"></td></tr>
-<tr><td>ステーキ弁当_6000</td><td><input type="number" min="0" value="0" data-id="s6000"></td></tr>
-<tr><td>ステーキ弁当_6500</td><td><input type="number" min="0" value="0" data-id="s6500"></td></tr>
-<tr><td>ステーキ弁当_7000</td><td><input type="number" min="0" value="0" data-id="s7000"></td></tr>
-<tr><td>ステーキ弁当_7500</td><td><input type="number" min="0" value="0" data-id="s7500"></td></tr>
-<tr><td>ステーキ弁当_8000</td><td><input type="number" min="0" value="0" data-id="s8000"></td></tr>
-<tr><td>ステーキ弁当_8500</td><td><input type="number" min="0" value="0" data-id="s8500"></td></tr>
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1620</div><div class="bentoId">y1620</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1620">−</button>
+          <input type="number" min="0" value="0" data-id="y1620" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1620">＋</button>
+        </div>
+      </div>
 
-</table>
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1700</div><div class="bentoId">y1700</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1700">−</button>
+          <input type="number" min="0" value="0" data-id="y1700" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1700">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1800</div><div class="bentoId">y1800</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1800">−</button>
+          <input type="number" min="0" value="0" data-id="y1800" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1800">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1900</div><div class="bentoId">y1900</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1900">−</button>
+          <input type="number" min="0" value="0" data-id="y1900" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1900">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_2000,2100</div><div class="bentoId">y2000_2100</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y2000_2100">−</button>
+          <input type="number" min="0" value="0" data-id="y2000_2100" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y2000_2100">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_2200,2300</div><div class="bentoId">y2200_2300</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y2200_2300">−</button>
+          <input type="number" min="0" value="0" data-id="y2200_2300" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y2200_2300">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_2400,2500</div><div class="bentoId">y2400_2500</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y2400_2500">−</button>
+          <input type="number" min="0" value="0" data-id="y2400_2500" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y2400_2500">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1500,1620 オム込</div><div class="bentoId">y1500_1620om</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1500_1620om">−</button>
+          <input type="number" min="0" value="0" data-id="y1500_1620om" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1500_1620om">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">洋食弁当_1800,1900 オム込</div><div class="bentoId">y1800_1900om</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="y1800_1900om">−</button>
+          <input type="number" min="0" value="0" data-id="y1800_1900om" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="y1800_1900om">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_2750</div><div class="bentoId">s2750</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s2750">−</button>
+          <input type="number" min="0" value="0" data-id="s2750" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s2750">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_3000</div><div class="bentoId">s3000</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s3000">−</button>
+          <input type="number" min="0" value="0" data-id="s3000" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s3000">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_3300</div><div class="bentoId">s3300</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s3300">−</button>
+          <input type="number" min="0" value="0" data-id="s3300" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s3300">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_3600</div><div class="bentoId">s3600</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s3600">−</button>
+          <input type="number" min="0" value="0" data-id="s3600" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s3600">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_3950</div><div class="bentoId">s3950</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s3950">−</button>
+          <input type="number" min="0" value="0" data-id="s3950" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s3950">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_4200</div><div class="bentoId">s4200</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s4200">−</button>
+          <input type="number" min="0" value="0" data-id="s4200" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s4200">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_4500</div><div class="bentoId">s4500</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s4500">−</button>
+          <input type="number" min="0" value="0" data-id="s4500" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s4500">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_5000</div><div class="bentoId">s5000</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s5000">−</button>
+          <input type="number" min="0" value="0" data-id="s5000" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s5000">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_6000</div><div class="bentoId">s6000</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s6000">−</button>
+          <input type="number" min="0" value="0" data-id="s6000" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s6000">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_6500</div><div class="bentoId">s6500</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s6500">−</button>
+          <input type="number" min="0" value="0" data-id="s6500" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s6500">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_7000</div><div class="bentoId">s7000</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s7000">−</button>
+          <input type="number" min="0" value="0" data-id="s7000" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s7000">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_7500</div><div class="bentoId">s7500</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s7500">−</button>
+          <input type="number" min="0" value="0" data-id="s7500" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s7500">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_8000</div><div class="bentoId">s8000</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s8000">−</button>
+          <input type="number" min="0" value="0" data-id="s8000" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s8000">＋</button>
+        </div>
+      </div>
+
+      <div class="bentoRow">
+        <div><div class="bentoName">ステーキ弁当_8500</div><div class="bentoId">s8500</div></div>
+        <div class="qtyWrap">
+          <button class="btn" type="button" data-step="-1" data-for="s8500">−</button>
+          <input type="number" min="0" value="0" data-id="s8500" inputmode="numeric" />
+          <button class="btn" type="button" data-step="1" data-for="s8500">＋</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quickRow">
+      <button class="chip" type="button" data-fill="1">全部 1</button>
+      <button class="chip" type="button" data-fill="0">全部 0</button>
+      <button class="chip" type="button" data-add="10">全部 +10</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② 材料合計 <span class="sub">ステーキ/ソースは別</span></h2>
+    <div class="grid2" id="totalsGrid"></div>
+
+    <h2 style="margin-top:14px;">③ ステーキ g別 個数</h2>
+    <table class="table">
+      <thead><tr><th>g</th><th class="right">個数</th></tr></thead>
+      <tbody id="steakResult"></tbody>
+    </table>
+
+    <h2 style="margin-top:14px;">④ ソース類 合計</h2>
+    <div class="grid2" id="sauceGrid"></div>
+  </div>
+
 </div>
 
-<div class="card">
-<h2>② 材料ごとの合計</h2>
-<table>
-<tr>
-  <th>材料</th>
-  <th>合計</th>
-</tr>
-<tbody id="result"></tbody>
-</table>
+<div class="bottomBar">
+  <div class="bottomInner">
+    <div>
+      <div class="sumText">合計 注文数</div>
+      <div class="sumBig" id="sumOrders">0</div>
+    </div>
+    <button class="resetBtn" type="button" id="resetBtn">全部リセット</button>
+  </div>
 </div>
 
 <script>
+/*
+  追加要望:
+  - 「ドレッシング / カクテル / ジンジャー / ステーキソース」を
+    “別の項目”として集計したい
+  → ④「ソース類 合計」カードを追加し、そこに集計表示
+  → ②の材料合計からはソース類を除外
+*/
+
 const bentos = {
+  // 1) y1400
   y1400:{
     ステーキ:0, エビ:0, ホタテ:0,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:1, カツ:0,
     きゅうり:1, トマト:0, レモン:1,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:0, ジンジャー:0, ステーキソース:0
   },
+  // 2) y1500
   y1500:{
     ステーキ:0, エビ:1, ホタテ:0,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:0, レモン:1,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:0, ステーキソース:0
   },
-  y1500_1620om:{
-    ステーキ:0, エビ:0, ホタテ:0,
-    ハンバーグ合計:1.5, ハンバーグ:0, ミンチ:3,
-    サーモン:0, カツ:0,
-    きゅうり:0, トマト:0, レモン:0,
-    アワビ:0
-  },
+  // 3) y1620
   y1620:{
     ステーキ:0, エビ:1, ホタテ:0,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:0, レモン:1,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:0, ジンジャー:0, ステーキソース:0
   },
+  // 4) y1700
   y1700:{
     ステーキ:0, エビ:1, ホタテ:1,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:0, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:0, ステーキソース:0
   },
+  // 5) y1800
   y1800:{
     ステーキ:0, エビ:1, ホタテ:1,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:0, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:0, ステーキソース:0
   },
-  y1800_1900om:{
-    ステーキ:0, エビ:0, ホタテ:0,
-    ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
-    サーモン:1, カツ:0,
-    きゅうり:1, トマト:0, レモン:1,
-    アワビ:0
-  },
+  // 6) y1900
   y1900:{
     ステーキ:0, エビ:1, ホタテ:1,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:0, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:0, ステーキソース:0
   },
+  // 7) y2000_2100
   y2000_2100:{
     ステーキ:0, エビ:1, ホタテ:1,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:1,
     きゅうり:1, トマト:0, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:0, ジンジャー:0, ステーキソース:0
   },
+  // 8) y2200_2300
   y2200_2300:{
     ステーキ:0, エビ:1, ホタテ:1,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:1,
     きゅうり:1, トマト:0, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:0, ステーキソース:0
   },
+  // 9) y2400_2500
   y2400_2500:{
     ステーキ:20, エビ:1, ホタテ:1,
     ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:0, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:0, ステーキソース:0
   },
 
+  // 10) y1500_1620om
+  y1500_1620om:{
+    ステーキ:0, エビ:0, ホタテ:0,
+    ハンバーグ合計:1.5, ハンバーグ:0, ミンチ:3,
+    サーモン:0, カツ:0,
+    きゅうり:0, トマト:0, レモン:0,
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
+  },
+  // 11) y1800_1900om
+  y1800_1900om:{
+    ステーキ:0, エビ:0, ホタテ:0,
+    ハンバーグ合計:1, ハンバーグ:1, ミンチ:0,
+    サーモン:1, カツ:0,
+    きゅうり:1, トマト:0, レモン:1,
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
+  },
+
+  // 12) s2750
   s2750:{
     ステーキ:50, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
   },
+  // 13) s3000
   s3000:{
     ステーキ:70, エビ:1, ホタテ:1,
     ハンバーグ合計:0, ハンバーグ:0, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
   },
+  // 14) s3300
   s3300:{
     ステーキ:80, エビ:1, ホタテ:1,
     ハンバーグ合計:0, ハンバーグ:0, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
   },
+  // 15) s3600
   s3600:{
     ステーキ:90, エビ:1, ホタテ:1,
     ハンバーグ合計:0, ハンバーグ:0, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
   },
+  // 16) s3950
   s3950:{
     ステーキ:100, エビ:1, ホタテ:1,
     ハンバーグ合計:0, ハンバーグ:0, ミンチ:0,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
   },
+  // 17) s4200
   s4200:{
     ステーキ:120, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
   },
+  // 18) s4500
   s4500:{
     ステーキ:130, エビ:1, ホタテ:1,
     ハンバーグ合計:0, ハンバーグ:-0.5, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:0
   },
+  // 19) s5000
   s5000:{
     ステーキ:140, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:0
+    アワビ:0,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:1
   },
+  // 20) s6000
   s6000:{
     ステーキ:150, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:1
+    アワビ:1,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:1
   },
+  // 21) s6500
   s6500:{
     ステーキ:160, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:1
+    アワビ:1,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:1
   },
+  // 22) s7000
   s7000:{
     ステーキ:170, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:1
+    アワビ:1,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:1
   },
+  // 23) s7500
   s7500:{
     ステーキ:180, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:1
+    アワビ:1,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:1
   },
+  // 24) s8000
   s8000:{
     ステーキ:190, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:1
+    アワビ:1,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:1
   },
+  // 25) s8500
   s8500:{
     ステーキ:200, エビ:1, ホタテ:1,
     ハンバーグ合計:0.5, ハンバーグ:0, ミンチ:1,
     サーモン:0, カツ:0,
     きゅうり:1, トマト:1, レモン:2,
-    アワビ:1
+    アワビ:1,
+    ドレッシング:1, カクテル:1, ジンジャー:1, ステーキソース:1
   },
 };
 
-
+// ソース類は「別の項目」で集計する
+const SAUCE_KEYS = ["ドレッシング", "カクテル", "ジンジャー", "ステーキソース"];
 
 function calculate(){
   const totals = {};
-  document.querySelectorAll("input").forEach(i=>{
-    const n = Number(i.value);
-    const b = bentos[i.dataset.id];
-    for(const k in b){
-      totals[k]=(totals[k]||0)+b[k]*n;
+  const steakCounts = {};
+  const sauceTotals = {};
+  let sumOrders = 0;
+
+  document.querySelectorAll('input[data-id]').forEach(inp=>{
+    const n = Number(inp.value || 0);
+    if(n <= 0) return;
+
+    sumOrders += n;
+
+    const b = bentos[inp.dataset.id];
+    if(!b) return;
+
+    // ステーキはg別個数
+    const steakG = Number(b["ステーキ"] || 0);
+    if(steakG > 0){
+      steakCounts[steakG] = (steakCounts[steakG] || 0) + n;
     }
+
+    // 合計：ステーキ・ソース類は除外
+    for(const k in b){
+      if(k === "ステーキ") continue;
+      if(SAUCE_KEYS.includes(k)) continue;
+
+      totals[k] = (totals[k] || 0) + b[k] * n;
+    }
+
+    // ソース類 合計
+    SAUCE_KEYS.forEach(sk=>{
+      const v = Number(b[sk] || 0);
+      sauceTotals[sk] = (sauceTotals[sk] || 0) + v * n;
+    });
   });
 
-  const tbody=document.getElementById("result");
-  tbody.innerHTML="";
-  for(const k in totals){
-    tbody.innerHTML+=`<tr><td>${k}</td><td>${totals[k]}</td></tr>`;
-  }
+  // 下部バー
+  document.getElementById("sumOrders").textContent = String(sumOrders);
+
+  // ② 材料グリッド（0は表示しない）
+  const grid = document.getElementById("totalsGrid");
+  grid.innerHTML = "";
+  Object.keys(totals)
+    .filter(k => totals[k] !== 0)
+    .forEach(k=>{
+      const div = document.createElement("div");
+      div.className = "miniCard";
+      div.innerHTML = `<div class="miniKey">${k}</div><div class="miniVal">${totals[k]}</div>`;
+      grid.appendChild(div);
+    });
+
+  // ③ ステーキg別
+  const steakBody = document.getElementById("steakResult");
+  steakBody.innerHTML = "";
+  Object.keys(steakCounts)
+    .map(Number)
+    .sort((a,b)=>a-b)
+    .forEach(g=>{
+      steakBody.innerHTML += `<tr><td>${g}g</td><td class="right">${steakCounts[g]}個</td></tr>`;
+    });
+
+  // ④ ソース類 合計（0は非表示）
+  const sauceGrid = document.getElementById("sauceGrid");
+  sauceGrid.innerHTML = "";
+  SAUCE_KEYS
+    .filter(k => (sauceTotals[k] || 0) !== 0)
+    .forEach(k=>{
+      const div = document.createElement("div");
+      div.className = "miniCard";
+      div.innerHTML = `<div class="miniKey">${k}</div><div class="miniVal">${sauceTotals[k]}</div>`;
+      sauceGrid.appendChild(div);
+    });
 }
 
-document.querySelectorAll("input").forEach(i=>{
-  i.addEventListener("input",calculate);
+// + / - ボタン
+function setQtyById(id, delta){
+  const inp = document.querySelector(`input[data-id="${CSS.escape(id)}"]`);
+  if(!inp) return;
+  const cur = Number(inp.value || 0);
+  const next = Math.max(0, cur + delta);
+  inp.value = String(next);
+  calculate();
+}
+
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+
+  // +/- ボタン
+  if(btn.dataset.for){
+    const id = btn.dataset.for;
+    const step = Number(btn.dataset.step || 0);
+    setQtyById(id, step);
+    return;
+  }
+
+  // クイック操作
+  if(btn.dataset.fill !== undefined){
+    const v = Number(btn.dataset.fill);
+    document.querySelectorAll('input[data-id]').forEach(inp=>{
+      inp.value = String(v);
+    });
+    calculate();
+    return;
+  }
+  if(btn.dataset.add !== undefined){
+    const add = Number(btn.dataset.add);
+    document.querySelectorAll('input[data-id]').forEach(inp=>{
+      const cur = Number(inp.value || 0);
+      inp.value = String(Math.max(0, cur + add));
+    });
+    calculate();
+    return;
+  }
 });
+
+// 手入力でも再計算
+document.querySelectorAll('input[data-id]').forEach(inp=>{
+  inp.addEventListener("input", calculate);
+});
+
+// リセット
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  document.querySelectorAll('input[data-id]').forEach(inp=> inp.value = "0");
+  calculate();
+});
+
+// 初期表示
+calculate();
 </script>
 
 </body>
