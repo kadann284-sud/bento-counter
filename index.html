@@ -24,6 +24,7 @@
     padding:12px 12px 90px;
     background:var(--bg);
     color:var(--text);
+    overflow-x:hidden; /* ★ 横スクロール禁止 */
   }
 
   h1{
@@ -87,6 +88,7 @@
     border:1px solid var(--line);
     padding:0 12px;
     font-size:15px;
+    min-width:0; /* ★ 横溢れ防止 */
   }
   .pill{
     border:1px solid var(--line);
@@ -128,8 +130,8 @@
   .sectionBody{
     padding:10px 10px 12px;
     border-top:1px solid var(--line);
-    display:flex;
-    flex-direction:column;
+    display:grid;
+    grid-template-columns: 1fr; /* デフォルト：縦 */
     gap:10px;
   }
 
@@ -143,6 +145,7 @@
     border-radius:12px;
     padding:10px;
     background:#fff;
+    min-width:0;
   }
 
   /* 表示ラベル：数字(+オム) */
@@ -158,8 +161,9 @@
     display:flex;
     align-items:center;
     gap:8px;
-    flex-wrap:nowrap;
+    flex-wrap:nowrap;          /* ★ 1列 */
     justify-content:flex-end;
+    min-width:0;
   }
 
   .btn{
@@ -173,16 +177,18 @@
     cursor:pointer;
     touch-action: manipulation;
     user-select:none;
+    flex:0 0 auto;
   }
 
   input[type="number"]{
-    width:70px;
+    width:68px;
     height:36px;
     border-radius:10px;
     border:1px solid var(--line);
     font-size:16px;
     text-align:center;
     padding:0 6px;
+    flex:0 0 auto;
   }
 
   .quickRow{
@@ -311,6 +317,7 @@
     font-weight:900;
     cursor:pointer;
     touch-action: manipulation;
+    flex:0 0 auto;
   }
 
   @media (min-width: 860px){
@@ -319,11 +326,11 @@
     .bottomInner{ max-width:none; padding:0; }
   }
 
-  /* ===== スマホUI：縦スクロール削減（横スクロールに寄せる） ===== */
+  /* ===== スマホ：縦スクロールだけで見切れない（2列グリッド） ===== */
   @media (max-width: 520px){
     body{ padding:10px 10px 90px; }
 
-    /* 検索欄を上に固定して、すぐ触れる */
+    /* 検索欄を上に固定 */
     .searchWrap{
       position: sticky;
       top: 0;
@@ -342,28 +349,20 @@
       font-size:12px;
     }
 
-    /* 折りたたみの中は「横スライド」 */
+    /* ★ 横スクロールを消す：2列（小さい端末は1列） */
     .sectionBody{
-      display:flex;
-      flex-direction:row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap:10px;
-      overflow-x:auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 6px;
-      scroll-snap-type: x proximity;
     }
-    .sectionBody::-webkit-scrollbar{ height: 6px; }
-    .sectionBody::-webkit-scrollbar-thumb{ background:#ddd; border-radius:999px; }
+    @media (max-width: 360px){
+      .sectionBody{ grid-template-columns: 1fr; }
+    }
 
-    /* 1つを小さいカードに */
+    /* ★ カードを縦型にして幅内に収める */
     .bentoRow{
-      flex: 0 0 auto;
-      min-width: 150px;
-      max-width: 170px;
       flex-direction:column;
       align-items:stretch;
       gap:8px;
-      scroll-snap-align: start;
       padding:10px;
     }
     .bentoName{
@@ -410,7 +409,7 @@
 
   <!-- 左：入力 -->
   <div class="card">
-    <h2>① 注文数 <span class="sub">スマホ：横スライドで省スクロール</span></h2>
+    <h2>① 注文数 <span class="sub">スマホ：縦スクロールのみ</span></h2>
 
     <div class="searchWrap noPrint">
       <input id="search" class="search" type="text" placeholder="検索：例）2750 / 1400 / オム" />
@@ -559,7 +558,7 @@ function fmtVal(k, v){
 
 /* 数字だけ + 「オム」は残す（例: 1500/1620オム） */
 function toCompactLabel(item){
-  const raw = String(item.name).split("_")[1] || item.id; // 例: "1500,1620オム"
+  const raw = String(item.name).split("_")[1] || item.id;
   const hasOm = raw.includes("オム");
   const nums = raw.replace(/オム/g, "").replace(/,/g, "/").replace(/[^\d/]/g, "");
   return hasOm ? `${nums}オム` : nums;
