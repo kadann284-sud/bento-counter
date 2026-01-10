@@ -99,19 +99,39 @@
     user-select:none;
   }
 
+  /* ===== 折りたたみ ===== */
+  details{
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    background:#fff;
+  }
+  summary{
+    list-style:none;
+    cursor:pointer;
+    padding:10px 12px;
+    font-weight:800;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    user-select:none;
+  }
+  summary::-webkit-details-marker{ display:none; }
   .badge{
     font-size:12px;
     color:var(--muted);
     font-weight:700;
   }
-
-  /* ===== 一覧（PC:縦 / スマホ:グリッドで数字のみ） ===== */
   .sectionBody{
+    padding:10px 10px 12px;
+    border-top:1px solid var(--line);
     display:flex;
     flex-direction:column;
     gap:10px;
   }
 
+  /* ===== 入力カード ===== */
   .bentoRow{
     display:flex;
     align-items:center;
@@ -123,19 +143,20 @@
     background:#fff;
   }
 
-  /* ★ 表示ラベル（数字のみ） */
+  /* ★ 表示ラベル：数字(+オム) */
   .bentoName{
     font-size:14px;
     line-height:1.2;
     font-weight:900;
     letter-spacing:.02em;
+    white-space:nowrap;
   }
 
   .qtyWrap{
     display:flex;
     align-items:center;
     gap:8px;
-    flex-wrap:nowrap;           /* ★ 1列固定 */
+    flex-wrap:nowrap;          /* ★ 1列固定 */
     justify-content:flex-end;
   }
 
@@ -162,9 +183,7 @@
     padding:0 6px;
   }
 
-  /* PCでは少し情報量多めにしたいならここを調整してOK */
-
-  /* ===== スマホ：各弁当を「タイル」にして、数字＋個数だけ ===== */
+  /* ===== スマホ：タイル表示（数字＋個数は一列のまま） ===== */
   @media (max-width: 520px){
     .sectionBody{
       display:grid;
@@ -334,6 +353,7 @@
     body{ background:#fff; padding:0; }
     .bottomBar, .noPrint{ display:none !important; }
     .card{ box-shadow:none; border:1px solid #ddd; border-radius:0; }
+    details{ border:0; }
   }
 </style>
 </head>
@@ -345,15 +365,25 @@
 
   <!-- 左：入力 -->
   <div class="card">
-    <h2>① 注文数 <span class="sub">スマホは数字のみ / 1列</span></h2>
+    <h2>① 注文数 <span class="sub">スマホは数字(+オム) / 個数は1列</span></h2>
 
     <div class="searchWrap noPrint">
-      <input id="search" class="search" type="text" placeholder="検索：例）1400 / 2750 / オム" />
-      <span class="badge" id="count_all">0件</span>
+      <input id="search" class="search" type="text" placeholder="検索：例）洋食 / 2750 / オム / 1400" />
+      <button class="pill" type="button" id="openAll">全部開く</button>
+      <button class="pill" type="button" id="closeAll">全部閉じる</button>
     </div>
 
-    <!-- ★ 洋食/ステーキの区分を消して、全部まとめる -->
-    <div class="sectionBody" id="sec_all"></div>
+    <details open>
+      <summary><span>洋食弁当</span><span class="badge" id="count_yoshoku">0件</span></summary>
+      <div class="sectionBody" id="sec_yoshoku"></div>
+    </details>
+
+    <div style="height:10px;"></div>
+
+    <details open>
+      <summary><span>ステーキ弁当</span><span class="badge" id="count_steak">0件</span></summary>
+      <div class="sectionBody" id="sec_steak"></div>
+    </details>
 
     <div class="quickRow noPrint">
       <button class="pill" type="button" data-fill="1">全部 1</button>
@@ -392,7 +422,6 @@
 
 </div>
 
-<!-- 下部バー -->
 <div class="bottomBar noPrint">
   <div class="bottomInner">
     <div>
@@ -437,32 +466,32 @@ const bentos = {
 };
 
 const BENTO_LIST = [
-  { id:"y1400", name:"洋食弁当_1400" },
-  { id:"y1500", name:"洋食弁当_1500" },
-  { id:"y1620", name:"洋食弁当_1620" },
-  { id:"y1700", name:"洋食弁当_1700" },
-  { id:"y1800", name:"洋食弁当_1800" },
-  { id:"y1900", name:"洋食弁当_1900" },
-  { id:"y2000_2100", name:"洋食弁当_2000,2100" },
-  { id:"y2200_2300", name:"洋食弁当_2200,2300" },
-  { id:"y2400_2500", name:"洋食弁当_2400,2500" },
-  { id:"y1500_1620om", name:"洋食弁当_1500,1620オム" },
-  { id:"y1800_1900om", name:"洋食弁当_1800,1900オム" },
+  { id:"y1400", name:"洋食弁当_1400", cat:"yoshoku" },
+  { id:"y1500", name:"洋食弁当_1500", cat:"yoshoku" },
+  { id:"y1620", name:"洋食弁当_1620", cat:"yoshoku" },
+  { id:"y1700", name:"洋食弁当_1700", cat:"yoshoku" },
+  { id:"y1800", name:"洋食弁当_1800", cat:"yoshoku" },
+  { id:"y1900", name:"洋食弁当_1900", cat:"yoshoku" },
+  { id:"y2000_2100", name:"洋食弁当_2000,2100", cat:"yoshoku" },
+  { id:"y2200_2300", name:"洋食弁当_2200,2300", cat:"yoshoku" },
+  { id:"y2400_2500", name:"洋食弁当_2400,2500", cat:"yoshoku" },
+  { id:"y1500_1620om", name:"洋食弁当_1500,1620オム", cat:"yoshoku" },
+  { id:"y1800_1900om", name:"洋食弁当_1800,1900オム", cat:"yoshoku" },
 
-  { id:"s2750", name:"ステーキ弁当_2750" },
-  { id:"s3000", name:"ステーキ弁当_3000" },
-  { id:"s3300", name:"ステーキ弁当_3300" },
-  { id:"s3600", name:"ステーキ弁当_3600" },
-  { id:"s3950", name:"ステーキ弁当_3950" },
-  { id:"s4200", name:"ステーキ弁当_4200" },
-  { id:"s4500", name:"ステーキ弁当_4500" },
-  { id:"s5000", name:"ステーキ弁当_5000" },
-  { id:"s6000", name:"ステーキ弁当_6000" },
-  { id:"s6500", name:"ステーキ弁当_6500" },
-  { id:"s7000", name:"ステーキ弁当_7000" },
-  { id:"s7500", name:"ステーキ弁当_7500" },
-  { id:"s8000", name:"ステーキ弁当_8000" },
-  { id:"s8500", name:"ステーキ弁当_8500" },
+  { id:"s2750", name:"ステーキ弁当_2750", cat:"steak" },
+  { id:"s3000", name:"ステーキ弁当_3000", cat:"steak" },
+  { id:"s3300", name:"ステーキ弁当_3300", cat:"steak" },
+  { id:"s3600", name:"ステーキ弁当_3600", cat:"steak" },
+  { id:"s3950", name:"ステーキ弁当_3950", cat:"steak" },
+  { id:"s4200", name:"ステーキ弁当_4200", cat:"steak" },
+  { id:"s4500", name:"ステーキ弁当_4500", cat:"steak" },
+  { id:"s5000", name:"ステーキ弁当_5000", cat:"steak" },
+  { id:"s6000", name:"ステーキ弁当_6000", cat:"steak" },
+  { id:"s6500", name:"ステーキ弁当_6500", cat:"steak" },
+  { id:"s7000", name:"ステーキ弁当_7000", cat:"steak" },
+  { id:"s7500", name:"ステーキ弁当_7500", cat:"steak" },
+  { id:"s8000", name:"ステーキ弁当_8000", cat:"steak" },
+  { id:"s8500", name:"ステーキ弁当_8500", cat:"steak" },
 ];
 
 const SAUCE_KEYS = ["ドレッシング","カクテル","ジンジャー","ステーキソース"];
@@ -477,38 +506,37 @@ const UNIT = {
   "きゅうり":"本", "トマト":"個", "レモン":"枚",
   "ドレッシング":"個", "カクテル":"個", "ジンジャー":"個", "ステーキソース":"個",
 };
-
 function fmtVal(k, v){
   const unit = UNIT[k] || "";
   return `${v}${unit ? `<span class="miniUnit">${unit}</span>` : ""}`;
 }
 
-/* ★ 数字だけの表示ラベルを作る */
+/* ★ 数字だけ + 「オム」は残す（例: 1500/1620オム） */
 function toCompactLabel(item){
-  // "洋食弁当_1500,1620オム" -> "1500/1620"
-  // "ステーキ弁当_2750" -> "2750"
-  const part = String(item.name).split("_")[1] || item.id;
-  return part
-    .replace(/オム/g, "")
-    .replace(/,/g, "/")
-    .replace(/[^\d/]/g, ""); // 数字と/だけ残す
+  const raw = String(item.name).split("_")[1] || item.id; // 例: "1500,1620オム"
+  const hasOm = raw.includes("オム");
+  const nums = raw.replace(/オム/g, "").replace(/,/g, "/").replace(/[^\d/]/g, "");
+  return hasOm ? `${nums}オム` : nums; // ★ 数字オム
 }
 
 /* ===== DOM ===== */
-const secAll = document.getElementById("sec_all");
+const secY = document.getElementById("sec_yoshoku");
+const secS = document.getElementById("sec_steak");
 const searchEl = document.getElementById("search");
+const openAllBtn = document.getElementById("openAll");
+const closeAllBtn = document.getElementById("closeAll");
+
 const totalsGrid = document.getElementById("totalsGrid");
 const sauceGrid = document.getElementById("sauceGrid");
 const steakBody = document.getElementById("steakResult");
 const sumOrdersEl = document.getElementById("sumOrders");
 const sharePreview = document.getElementById("sharePreview");
-const countAllEl = document.getElementById("count_all");
 
 const resetBtn = document.getElementById("resetBtn");
 const copyBtn = document.getElementById("copyBtn");
 const printBtn = document.getElementById("printBtn");
 
-/* ===== UI生成（数字のみ + 個数は1列） ===== */
+/* ===== UI生成（数字(+オム) + 個数は1列） ===== */
 function makeRow(item){
   const row = document.createElement("div");
   row.className = "bentoRow";
@@ -528,11 +556,17 @@ function makeRow(item){
 }
 
 function renderList(){
-  secAll.innerHTML = "";
+  secY.innerHTML = "";
+  secS.innerHTML = "";
+
   BENTO_LIST.forEach(item=>{
-    secAll.appendChild(makeRow(item));
+    const el = makeRow(item);
+    if(item.cat === "yoshoku") secY.appendChild(el);
+    else secS.appendChild(el);
   });
-  countAllEl.textContent = `${BENTO_LIST.length}件`;
+
+  document.getElementById("count_yoshoku").textContent = `${secY.children.length}件`;
+  document.getElementById("count_steak").textContent = `${secS.children.length}件`;
 
   document.querySelectorAll('input[data-id]').forEach(inp=>{
     inp.addEventListener("input", ()=>{
@@ -542,7 +576,6 @@ function renderList(){
   });
 }
 
-/* ===== 入力正規化 ===== */
 function normalizeInput(inp){
   let v = Number(inp.value || 0);
   if(!Number.isFinite(v)) v = 0;
@@ -550,7 +583,6 @@ function normalizeInput(inp){
   inp.value = String(v);
 }
 
-/* ===== 値操作 ===== */
 function setQtyById(id, delta){
   const inp = document.querySelector(`input[data-id="${CSS.escape(id)}"]`);
   if(!inp) return;
@@ -560,11 +592,10 @@ function setQtyById(id, delta){
   calculate();
 }
 
-/* ===== 検索フィルタ ===== */
 function applySearch(){
   const q = (searchEl.value || "").trim().toLowerCase();
   const rows = document.querySelectorAll(".bentoRow");
-  let hitCount = 0;
+  let yCount = 0, sCount = 0;
 
   rows.forEach(r=>{
     const id = (r.dataset.id || "").toLowerCase();
@@ -572,13 +603,17 @@ function applySearch(){
     const label = (r.dataset.label || "").toLowerCase();
     const hit = !q || id.includes(q) || name.includes(q) || label.includes(q);
     r.style.display = hit ? "" : "none";
-    if(hit) hitCount++;
+    if(hit){
+      const cat = BENTO_LIST.find(x=>x.id===r.dataset.id)?.cat;
+      if(cat==="yoshoku") yCount++;
+      if(cat==="steak") sCount++;
+    }
   });
 
-  countAllEl.textContent = `${hitCount}件`;
+  document.getElementById("count_yoshoku").textContent = `${yCount}件`;
+  document.getElementById("count_steak").textContent = `${sCount}件`;
 }
 
-/* ===== 集計 ===== */
 function calculate(){
   const totals = {};
   const steakCounts = {};
@@ -593,20 +628,17 @@ function calculate(){
     const b = bentos[inp.dataset.id];
     if(!b) return;
 
-    // ステーキは g別 個数
     const steakG = Number(b["ステーキ"] || 0);
     if(steakG > 0){
       steakCounts[steakG] = (steakCounts[steakG] || 0) + n;
     }
 
-    // 材料合計（ステーキ・ソース除外）
     for(const k in b){
       if(k === "ステーキ") continue;
       if(SAUCE_KEYS.includes(k)) continue;
       totals[k] = (totals[k] || 0) + b[k] * n;
     }
 
-    // ソース類合計
     SAUCE_KEYS.forEach(sk=>{
       const v = Number(b[sk] || 0);
       sauceTotals[sk] = (sauceTotals[sk] || 0) + v * n;
@@ -615,7 +647,6 @@ function calculate(){
 
   sumOrdersEl.textContent = String(sumOrders);
 
-  // ② 材料（順序固定、0非表示）
   totalsGrid.innerHTML = "";
   MATERIAL_ORDER.filter(k => (totals[k] || 0) !== 0).forEach(k=>{
     const v = totals[k];
@@ -625,7 +656,6 @@ function calculate(){
     totalsGrid.appendChild(div);
   });
 
-  // ③ ステーキg別
   steakBody.innerHTML = "";
   Object.keys(steakCounts)
     .map(Number)
@@ -634,7 +664,6 @@ function calculate(){
       steakBody.innerHTML += `<tr><td>${g}g</td><td class="right">${steakCounts[g]}個</td></tr>`;
     });
 
-  // ④ ソース類
   sauceGrid.innerHTML = "";
   SAUCE_KEYS.filter(k => (sauceTotals[k] || 0) !== 0).forEach(k=>{
     const v = sauceTotals[k];
@@ -647,7 +676,6 @@ function calculate(){
   sharePreview.textContent = buildShareText(totals, steakCounts, sauceTotals);
 }
 
-/* ===== 共有テキスト ===== */
 function buildShareText(totals, steakCounts, sauceTotals){
   const lines = [];
 
@@ -697,6 +725,13 @@ calculate();
 
 /* ===== イベント ===== */
 searchEl.addEventListener("input", applySearch);
+
+openAllBtn.addEventListener("click", ()=>{
+  document.querySelectorAll("details").forEach(d=> d.open = true);
+});
+closeAllBtn.addEventListener("click", ()=>{
+  document.querySelectorAll("details").forEach(d=> d.open = false);
+});
 
 document.addEventListener("click", (e)=>{
   const btn = e.target.closest("button");
