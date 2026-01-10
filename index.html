@@ -151,6 +151,7 @@
     color:var(--muted);
     margin-top:4px;
     font-weight:700;
+    display:none; /* ★ y1400 などは表示しない */
   }
 
   .qtyWrap{
@@ -350,7 +351,7 @@
     <h2>① 注文数 <span class="sub">検索 / 折りたたみ / +10 / 長押し</span></h2>
 
     <div class="searchWrap noPrint">
-      <input id="search" class="search" type="text" placeholder="検索：例）洋食 / 2750 / y1400" />
+      <input id="search" class="search" type="text" placeholder="検索：例）洋食 / 2750" />
       <button class="pill" type="button" id="openAll">全部開く</button>
       <button class="pill" type="button" id="closeAll">全部閉じる</button>
     </div>
