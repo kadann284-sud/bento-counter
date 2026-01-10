@@ -97,6 +97,7 @@
     cursor:pointer;
     touch-action: manipulation;
     user-select:none;
+    white-space:nowrap;
   }
 
   /* ===== 折りたたみ ===== */
@@ -110,7 +111,7 @@
     list-style:none;
     cursor:pointer;
     padding:10px 12px;
-    font-weight:800;
+    font-weight:900;
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -121,8 +122,9 @@
   .badge{
     font-size:12px;
     color:var(--muted);
-    font-weight:700;
+    font-weight:800;
   }
+
   .sectionBody{
     padding:10px 10px 12px;
     border-top:1px solid var(--line);
@@ -143,7 +145,7 @@
     background:#fff;
   }
 
-  /* ★ 表示ラベル：数字(+オム) */
+  /* 表示ラベル：数字(+オム) */
   .bentoName{
     font-size:14px;
     line-height:1.2;
@@ -156,7 +158,7 @@
     display:flex;
     align-items:center;
     gap:8px;
-    flex-wrap:nowrap;          /* ★ 1列固定 */
+    flex-wrap:nowrap;
     justify-content:flex-end;
   }
 
@@ -181,37 +183,6 @@
     font-size:16px;
     text-align:center;
     padding:0 6px;
-  }
-
-  /* ===== スマホ：タイル表示（数字＋個数は一列のまま） ===== */
-  @media (max-width: 520px){
-    .sectionBody{
-      display:grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap:10px;
-    }
-    .bentoRow{
-      flex-direction:column;
-      align-items:stretch;
-      justify-content:flex-start;
-      padding:10px;
-      gap:8px;
-    }
-    .bentoName{
-      text-align:center;
-      font-size:16px;
-    }
-    .qtyWrap{
-      justify-content:center;
-      gap:10px;
-    }
-    input[type="number"]{
-      width:72px;
-    }
-    .btn{
-      width:38px;
-      height:38px;
-    }
   }
 
   .quickRow{
@@ -240,7 +211,7 @@
   .miniKey{
     font-size:12px;
     color:var(--muted);
-    font-weight:800;
+    font-weight:900;
   }
   .miniVal{
     margin-top:4px;
@@ -250,7 +221,7 @@
   .miniUnit{
     font-size:12px;
     color:var(--muted);
-    font-weight:800;
+    font-weight:900;
     margin-left:6px;
   }
 
@@ -348,6 +319,80 @@
     .bottomInner{ max-width:none; padding:0; }
   }
 
+  /* ===== スマホUI：縦スクロール削減（横スクロールに寄せる） ===== */
+  @media (max-width: 520px){
+    body{ padding:10px 10px 90px; }
+
+    /* 検索欄を上に固定して、すぐ触れる */
+    .searchWrap{
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(245,245,245,.92);
+      backdrop-filter: blur(8px);
+      padding: 8px 0;
+      margin-bottom: 8px;
+    }
+    .search{
+      height:38px;
+      font-size:14px;
+    }
+    #openAll, #closeAll{
+      padding:7px 10px;
+      font-size:12px;
+    }
+
+    /* 折りたたみの中は「横スライド」 */
+    .sectionBody{
+      display:flex;
+      flex-direction:row;
+      gap:10px;
+      overflow-x:auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+      scroll-snap-type: x proximity;
+    }
+    .sectionBody::-webkit-scrollbar{ height: 6px; }
+    .sectionBody::-webkit-scrollbar-thumb{ background:#ddd; border-radius:999px; }
+
+    /* 1つを小さいカードに */
+    .bentoRow{
+      flex: 0 0 auto;
+      min-width: 150px;
+      max-width: 170px;
+      flex-direction:column;
+      align-items:stretch;
+      gap:8px;
+      scroll-snap-align: start;
+      padding:10px;
+    }
+    .bentoName{
+      text-align:center;
+      font-size:16px;
+    }
+    .qtyWrap{
+      justify-content:center;
+      gap:10px;
+    }
+    .btn{
+      width:40px;
+      height:40px;
+      border-radius:12px;
+      font-size:20px;
+    }
+    input[type="number"]{
+      width:72px;
+      height:40px;
+      border-radius:12px;
+      font-size:16px;
+    }
+
+    .toolbar .primary, .toolbar .ghost{
+      flex:1;
+      text-align:center;
+    }
+  }
+
   /* ===== 印刷用 ===== */
   @media print{
     body{ background:#fff; padding:0; }
@@ -365,10 +410,10 @@
 
   <!-- 左：入力 -->
   <div class="card">
-    <h2>① 注文数 <span class="sub">スマホは数字(+オム) / 個数は1列</span></h2>
+    <h2>① 注文数 <span class="sub">スマホ：横スライドで省スクロール</span></h2>
 
     <div class="searchWrap noPrint">
-      <input id="search" class="search" type="text" placeholder="検索：例）洋食 / 2750 / オム / 1400" />
+      <input id="search" class="search" type="text" placeholder="検索：例）2750 / 1400 / オム" />
       <button class="pill" type="button" id="openAll">全部開く</button>
       <button class="pill" type="button" id="closeAll">全部閉じる</button>
     </div>
@@ -422,6 +467,7 @@
 
 </div>
 
+<!-- 下部バー -->
 <div class="bottomBar noPrint">
   <div class="bottomInner">
     <div>
@@ -511,12 +557,12 @@ function fmtVal(k, v){
   return `${v}${unit ? `<span class="miniUnit">${unit}</span>` : ""}`;
 }
 
-/* ★ 数字だけ + 「オム」は残す（例: 1500/1620オム） */
+/* 数字だけ + 「オム」は残す（例: 1500/1620オム） */
 function toCompactLabel(item){
   const raw = String(item.name).split("_")[1] || item.id; // 例: "1500,1620オム"
   const hasOm = raw.includes("オム");
   const nums = raw.replace(/オム/g, "").replace(/,/g, "/").replace(/[^\d/]/g, "");
-  return hasOm ? `${nums}オム` : nums; // ★ 数字オム
+  return hasOm ? `${nums}オム` : nums;
 }
 
 /* ===== DOM ===== */
@@ -536,7 +582,7 @@ const resetBtn = document.getElementById("resetBtn");
 const copyBtn = document.getElementById("copyBtn");
 const printBtn = document.getElementById("printBtn");
 
-/* ===== UI生成（数字(+オム) + 個数は1列） ===== */
+/* ===== UI生成（数字(+オム) + 3ボタンだけ） ===== */
 function makeRow(item){
   const row = document.createElement("div");
   row.className = "bentoRow";
@@ -558,7 +604,6 @@ function makeRow(item){
 function renderList(){
   secY.innerHTML = "";
   secS.innerHTML = "";
-
   BENTO_LIST.forEach(item=>{
     const el = makeRow(item);
     if(item.cat === "yoshoku") secY.appendChild(el);
@@ -736,31 +781,10 @@ closeAllBtn.addEventListener("click", ()=>{
 document.addEventListener("click", (e)=>{
   const btn = e.target.closest("button");
   if(!btn) return;
-
   if(btn.dataset.for){
     const id = btn.dataset.for;
     const step = Number(btn.dataset.step || 0);
     setQtyById(id, step);
-    return;
-  }
-
-  if(btn.dataset.fill !== undefined){
-    const v = Number(btn.dataset.fill);
-    document.querySelectorAll('input[data-id]').forEach(inp=>{
-      inp.value = String(v);
-    });
-    calculate();
-    return;
-  }
-
-  if(btn.dataset.add !== undefined){
-    const add = Number(btn.dataset.add);
-    document.querySelectorAll('input[data-id]').forEach(inp=>{
-      const cur = Number(inp.value || 0);
-      inp.value = String(Math.max(0, cur + add));
-    });
-    calculate();
-    return;
   }
 });
 
